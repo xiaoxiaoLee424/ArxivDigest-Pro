@@ -116,29 +116,105 @@
 
 ## 快速开始
 
+### 环境要求
+
+| 项 | 要求 |
+|---|---|
+| Python | **3.10 ~ 3.12**（3.13 亦可，勿用 3.6/3.7） |
+| 系统 | macOS / Windows / Linux |
+| 磁盘 | 约 1 GB（依赖较重：PyMuPDF + scikit-learn + edge-tts） |
+| 可选 | **ffmpeg**（仅「解说视频工坊」需要） |
+
+> ⚠️ 不要装在 **Anaconda base** 或系统 Python 里，请用独立虚拟环境，否则容易出现依赖冲突或 `ModuleNotFoundError`。
+
+### 1. 获取代码
+
 ```bash
 git clone https://github.com/xiaoxiaoLee424/ArxivDigest-Pro.git
-cd ArxivDigest-Pro/ArxivDigest-Pro
-
-pip3 install -r requirements.txt
-python3 src/desktop_app.py        # 桌面窗口启动
-# 或
-bash Start_Web_Dashboard.command  # 浏览器模式
+cd ArxivDigest-Pro/ArxivDigest-Pro        # 注意：这里有两层同名目录
 ```
 
-### 打包桌面客户端（macOS）
+### 2. 创建虚拟环境
+
+**macOS / Linux**
 
 ```bash
-cd ArxivDigest-Pro && bash build_mac_app.sh
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**Windows（PowerShell / CMD）**
+
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+```
+
+### 3. 安装依赖
+
+```bash
+python -m pip install -U pip
+python -m pip install -r requirements.txt
+```
+
+国内网络建议加镜像（**可解决 `Could not find a version that satisfies the requirement ...`**）：
+
+```bash
+python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+### 4. 验证依赖（重要）
+
+```bash
+python -c "import fastapi, fitz, sklearn, edge_tts; print('依赖 OK')"
+```
+
+必须打印 `依赖 OK`。**若这步失败，后面启动一定报错**（最常见是 `No module named 'fastapi'` / `'fitz'`，后者会导致「学科画像」等模块整块 404）。
+
+### 5. 启动
+
+**必须在项目根目录执行**（`src` 会自动加入 `sys.path`，不要 `cd src`）：
+
+```bash
+python src/desktop_app.py        # 桌面窗口
+# 或
+python src/web_dashboard.py      # 浏览器模式，访问 http://127.0.0.1:8080/desktop
+```
+
+Windows 也可直接双击 `Start_Desktop_App.bat` / `Start_Web_Dashboard.bat`。
+
+验证：
+
+```
+http://127.0.0.1:8080/api/health   → 200
+http://127.0.0.1:8080/desktop      → 电脑版
+http://127.0.0.1:8080/mobile       → 手机版
+```
+
+### 6. 打包桌面客户端（macOS）
+
+```bash
+bash build_mac_app.sh
 # 产物：dist/ArxivDigest-Pro.app
 ```
 
-### 部署云端共享评论服务（可选）
+> 打包必需参数见脚本内注释：`--paths ./src`、两个 UI 的 `--add-data`、`assets`、`config.math.yaml`，缺一个就会白屏或资源 404。
+
+### 7. 部署云端共享评论服务（可选）
 
 ```bash
 cd comment-service
 docker compose up -d --build        # 记得替换 Caddyfile 里的域名
 ```
+
+### 安装排错
+
+Windows 用户的完整排错步骤见 **[WINDOWS-安装说明.md](WINDOWS-安装说明.md)**，涵盖：
+
+- `tqdm` / `fastapi` / `fitz` 等依赖装不上的处理
+- 中文路径导致的问题
+- 端口占用、界面空白、验证码收不到
+- 相对路径与数据目录规则
 
 ---
 
