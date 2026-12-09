@@ -362,11 +362,11 @@ button,input,textarea,select{font:inherit;color:inherit}
       <img class="adp-brand-icon" src="/assets/logo_transparent.png" alt="" />
       <div class="brand-txt">
         <div class="brand-title">ArxivDigest-Pro</div>
-        <div class="brand-sub" id="modeSubtitle">手机版 · AI 通用标准版</div>
+        <div class="brand-sub" id="modeSubtitle">手机版 · 全学科通用版</div>
       </div>
     </div>
     <div class="top-actions">
-      <button id="btnModeToggle" class="pill-btn" title="切换 AI / 数学模式">🤖 AI版</button>
+      <button id="btnModeToggle" class="pill-btn" title="全学科通用版（已移除 AI / 数学分界）" style="display:none">🌐 全学科</button>
       <a href="/desktop" class="pill-btn" title="切换到独立电脑版">💻 电脑版</a>
       <button id="btnLogout" class="pill-btn danger" style="display:none" title="退出登录">退出</button>
       <button id="btnSettings" class="pill-btn" title="打开设置">⚙️</button>
@@ -437,6 +437,10 @@ button,input,textarea,select{font:inherit;color:inherit}
       <div class="mod-tile" data-open="community"><div class="ic">💬</div><div class="lb">共享评论</div></div>
       <div class="mod-tile" data-open="game"><div class="ic">🎲</div><div class="lb">猜真假</div></div>
       <div class="mod-tile" data-open="connect"><div class="ic">📡</div><div class="lb">遥控电脑</div></div>
+      <div class="mod-tile" data-open="profile"><div class="ic">🧭</div><div class="lb">学科画像</div></div>
+      <div class="mod-tile" data-open="research"><div class="ic">🛠️</div><div class="lb">研究工坊</div></div>
+      <div class="mod-tile" data-open="platforms"><div class="ic">🧰</div><div class="lb">平台导航</div></div>
+      <div class="mod-tile" data-open="sync"><div class="ic">🔗</div><div class="lb">账号飞书</div></div>
       <div class="mod-tile" data-open="settings"><div class="ic">⚙️</div><div class="lb">偏好设置</div></div>
     </section>
   </main>
@@ -902,6 +906,10 @@ button,input,textarea,select{font:inherit;color:inherit}
       game: '🎲 猜真假 (arXiv vs snarXiv)',
       connect: '📡 连接与遥控电脑',
       settings: '⚙️ 偏好与手机设置',
+      profile: '🧭 学科画像 · 推荐流 · 学术地图',
+      research: '🛠️ 研究工坊 · 复现 / 翻译 / 播客',
+      platforms: '🧰 平台导航 · 中外数据库',
+      sync: '🔗 账号与飞书同步',
     };
     $('#sheetTitle').textContent = titles[mod] || mod;
     const body = $('#sheetBody');
@@ -923,6 +931,9 @@ button,input,textarea,select{font:inherit;color:inherit}
       else if (mod === 'game') await renderGame();
       else if (mod === 'connect') await renderConnect();
       else if (mod === 'settings') await renderSettings();
+      else if (window.ADP_EXTRA_MOBILE && typeof window.ADP_EXTRA_MOBILE[mod] === 'function') {
+        await window.ADP_EXTRA_MOBILE[mod](body, (t) => { $('#sheetTitle').textContent = t; });
+      }
     } catch (err) {
       body.innerHTML = `<div class="banner err">模块加载失败：${esc(err.message)}</div>`;
     }
@@ -965,7 +976,7 @@ button,input,textarea,select{font:inherit;color:inherit}
                 <span class="tag ok">${esc((p.categories || []).slice(0, 2).join(', ') || 'AI')}</span>
               </div>
               <h3 class="tok-title">${renderLatex(p.title || '')}</h3>
-              <div class="muted" style="margin-bottom:8px">${esc(String(Array.isArray(p.authors)?p.authors.join(', '):(p.authors||'')).slice(0, 120))}</div>
+              <div class="muted" style="margin-bottom:8px">${esc((p.authors || []).slice(0, 4).join(', '))}</div>
               <div class="tok-abs">${renderLatex(p.abstract || p.summary || '')}</div>
             </div>
             <div>
@@ -1213,7 +1224,7 @@ button,input,textarea,select{font:inherit;color:inherit}
                 <span class="tag">${esc((p.categories || []).slice(0, 2).join(', '))}</span>
               </div>
               <h3>${renderLatex(p.title || '')}</h3>
-              <div class="muted" style="margin-bottom:6px">${esc(String(Array.isArray(p.authors)?p.authors.join(', '):(p.authors||'')).slice(0, 120))}</div>
+              <div class="muted" style="margin-bottom:6px">${esc((p.authors || []).slice(0, 4).join(', '))}</div>
               <div style="font-size:13px;line-height:1.58;color:#e2e8f0">${renderLatex(safeTruncateRaw(p.abstract || p.summary || '', 300))}</div>
               <div class="row" style="margin-top:10px">
                 ${paperLinksHtml(p)}
@@ -2170,7 +2181,7 @@ button,input,textarea,select{font:inherit;color:inherit}
       showAuthOverlay(false);
       const st = await api('/api/status');
       state.mode = st.mode || 'standard';
-      state.modeLabel = state.mode === 'math' ? '数学特化版' : 'AI 通用标准版';
+      state.modeLabel = '全学科通用版';
       state.schedulerEnabled = st.scheduler_enabled !== false;
       state.schedulerPaused = Boolean(st.scheduler_paused);
 
@@ -2216,10 +2227,13 @@ button,input,textarea,select{font:inherit;color:inherit}
   refreshBootstrap().then(() => {
     const openParam = new URLSearchParams(window.location.search).get('open');
     if (openParam === 'btnSettings' || openParam === 'settings') openSheet('settings');
-    else if (openParam && ['tok','swipe','cards','galaxy','buzz','digest','poster','video','idea','notes','community','game','connect'].includes(openParam)) {
+    else if (openParam && ['tok','swipe','cards','galaxy','buzz','digest','poster','video','idea','notes','community','game','connect','profile','research','platforms','sync'].includes(openParam)) {
       openSheet(openParam);
     }
   });
+
+  /* Universal-edition extension context (adp_extra.js reuses these helpers) */
+  window.ADP_MOBILE_CTX = { state, $, $$, esc, api, toast, renderLatex, openSheet, closeSheet, safeTruncateRaw };
 })();
 </script>
       <div class="splash-overlay gone" id="splashOverlay" title="点击跳过动画">
@@ -2327,6 +2341,7 @@ button,input,textarea,select{font:inherit;color:inherit}
       <button type="button" class="ann-btn em" id="adpMarkAnnouncements" disabled>全部标为已读</button>
     </div>
   </dialog>
+  <script src="/assets/adp_extra.js?v=20261208"></script>
   <script src="/assets/mascot.js"></script>
 </body>
 </html>

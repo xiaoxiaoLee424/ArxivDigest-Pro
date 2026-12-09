@@ -240,7 +240,7 @@ body, .spatial-layer, .g-card, .panel, .tile, h1, h2, h3, h4, p, span, button, i
           </div>
         </div>
         <div class="hud-right-tools">
-          <span id="adpModeChips" style="display:inline-flex;gap:6px;">
+          <span id="adpModeChips" style="display:none;">
             <button class="hud-glass-btn" data-mode="standard">AI 版</button>
             <button class="hud-glass-btn" data-mode="math">数学版</button>
           </span>
@@ -910,6 +910,7 @@ body, .spatial-layer, .g-card, .panel, .tile, h1, h2, h3, h4, p, span, button, i
       setHead(mod.icon, mod.name, mod.sub);
       const map = { tok: renderTok, swipe: renderSwipe, cards: renderCards, galaxy: renderGalaxy, game: renderGame, digest: renderDigest, poster: renderPoster, video: renderVideo, email: renderEmail, notes: renderNotes, comments: renderComments, buzz: renderBuzz, idea: renderIdea, liked: renderLiked, connect: renderConnect };
       if (map[key]) map[key](body);
+      else if (window.ADP_EXTRA && typeof window.ADP_EXTRA[key] === "function") window.ADP_EXTRA[key](body, setHead);
     }
 
     function emptyFeedHtml() {
@@ -2431,6 +2432,7 @@ body, .spatial-layer, .g-card, .panel, .tile, h1, h2, h3, h4, p, span, button, i
       <button type="button" class="ann-btn em" id="adpMarkAnnouncements" disabled>全部标为已读</button>
     </div>
   </dialog>
+  <script src="/assets/adp_extra.js?v=20261208"></script>
   <script src="/assets/mascot.js"></script>
 </body>
 </html>
